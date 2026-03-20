@@ -330,6 +330,10 @@
                     <label>Hilos Lógicos</label>
                     <input type="text" id="cpu_threads" placeholder="Ej: 12">
                 </div>
+                <div class="input-group">
+                    <label>Temperatura CPU</label>
+                    <input type="text" id="cpu_temp" placeholder="Ej: 45 °C">
+                </div>
             </div>
 
             <!-- PLACA BASE -->
@@ -374,8 +378,12 @@
             <h2 class="section-title">💾 Almacenamiento & Gráficos</h2>
             <div class="grid">
                 <div class="input-group" style="grid-column: 1 / -1;">
-                    <label>Discos (Modelo, Tamaño, Interfaz)</label>
+                    <label>Discos Físicos (Modelo, Tamaño, Interfaz)</label>
                     <input type="text" id="storage" placeholder="Ej: Kingston (480GB, SSD SATA) | WDC (1000GB, HDD)">
+                </div>
+                <div class="input-group" style="grid-column: 1 / -1;">
+                    <label>Particiones y Espacio (Llenado)</label>
+                    <input type="text" id="partitions" placeholder="Ej: C: (50% lleno, 120GB libres) | D: (10% lleno)">
                 </div>
                 <div class="input-group" style="grid-column: 1 / -1;">
                     <label>Modelo GPU y VRAM</label>
@@ -383,12 +391,12 @@
                 </div>
                 <div class="input-group">
                     <label>Temperatura GPU</label>
-                    <input type="text" id="gpu_temp" placeholder="Registrar manualmente si es posible">
+                    <input type="text" id="gpu_temp" placeholder="Ej: 55 °C">
                 </div>
             </div>
 
             <!-- EVALUACIÓN DEL TÉCNICO -->
-            <h2 class="section-title">📝 Evaluación TecNito</h2>
+            <h2 class="section-title">📝 Datos adicionales:</h2>
             <div class="input-group" style="margin-bottom: 1rem;">
                 <label>Síntomas Reportados por el Cliente</label>
                 <textarea id="sintomas"
@@ -440,10 +448,10 @@
             // Mapeo iterativo de datos en URL al formulario
             const ids = [
                 'os_name', 'os_arch', 'battery', 'nb_brand', 'nb_model',
-                'cpu_name', 'cpu_cores', 'cpu_threads',
+                'cpu_name', 'cpu_cores', 'cpu_threads', 'cpu_temp',
                 'mb_brand', 'mb_model', 'mb_bios', 'mb_sn',
                 'ram_total', 'ram_desc', 'ram_slots',
-                'storage', 'gpu_model', 'gpu_temp'
+                'storage', 'partitions', 'gpu_model', 'gpu_temp'
             ];
 
             ids.forEach(id => {
@@ -476,7 +484,8 @@
 
             texto += `*PROCESADOR*\n`;
             texto += `- CPU: ${getVal('cpu_name')}\n`;
-            texto += `- Núcleos/Hilos: ${getVal('cpu_cores')}C / ${getVal('cpu_threads')}T\n\n`;
+            texto += `- Núcleos/Hilos: ${getVal('cpu_cores')}C / ${getVal('cpu_threads')}T\n`;
+            texto += `- Temp CPU: ${getVal('cpu_temp')}\n\n`;
 
             texto += `*MEMORIA RAM*\n`;
             texto += `- Total: ${getVal('ram_total')}\n`;
@@ -484,7 +493,8 @@
             texto += `- Slots: ${getVal('ram_slots')}\n\n`;
 
             texto += `*ALMACENAMIENTO*\n`;
-            texto += `- Discos: ${getVal('storage')}\n\n`;
+            texto += `- Discos: ${getVal('storage')}\n`;
+            texto += `- Particiones: ${getVal('partitions')}\n\n`;
 
             texto += `*GRÁFICOS*\n`;
             texto += `- GPU: ${getVal('gpu_model')}\n`;
