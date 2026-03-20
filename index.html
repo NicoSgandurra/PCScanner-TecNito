@@ -467,34 +467,34 @@
             // Recolectar datos
             const getVal = (id) => document.getElementById(id).value || 'N/D';
 
-            let texto = `*Hola! TecNito, estos son los datos de mi ordenador y a continuación los datos:*\n\n`;
+            let texto = `Hola! TecNito, estos son los datos de mi ordenador:\n\n`;
 
-            texto += `💻 *SISTEMA Y EQUIPO*\n`;
+            texto += `*SISTEMA Y EQUIPO*\n`;
             texto += `- Equipo: ${getVal('nb_brand')} ${getVal('nb_model')}\n`;
             texto += `- SO: ${getVal('os_name')} (${getVal('os_arch')})\n`;
             texto += `- Batería: ${getVal('battery')}\n\n`;
 
-            texto += `🧠 *PROCESADOR*\n`;
+            texto += `*PROCESADOR*\n`;
             texto += `- CPU: ${getVal('cpu_name')}\n`;
             texto += `- Núcleos/Hilos: ${getVal('cpu_cores')}C / ${getVal('cpu_threads')}T\n\n`;
 
-            texto += `⚡ *MEMORIA RAM*\n`;
+            texto += `*MEMORIA RAM*\n`;
             texto += `- Total: ${getVal('ram_total')}\n`;
             texto += `- Detalle: ${getVal('ram_desc')}\n`;
             texto += `- Slots: ${getVal('ram_slots')}\n\n`;
 
-            texto += `💾 *ALMACENAMIENTO*\n`;
+            texto += `*ALMACENAMIENTO*\n`;
             texto += `- Discos: ${getVal('storage')}\n\n`;
 
-            texto += `🎮 *GRÁFICOS*\n`;
+            texto += `*GRÁFICOS*\n`;
             texto += `- GPU: ${getVal('gpu_model')}\n`;
             texto += `- Temp GPU: ${getVal('gpu_temp')}\n\n`;
 
-            texto += `🖨️ *PLACA BASE*\n`;
+            texto += `*PLACA BASE*\n`;
             texto += `- Modelo: ${getVal('mb_brand')} ${getVal('mb_model')} (BIOS: ${getVal('mb_bios')})\n`;
             texto += `- S/N: ${getVal('mb_sn')}\n\n`;
 
-            texto += `🛠️ *EVALUACIÓN / SÍNTOMAS*\n`;
+            texto += `*EVALUACIÓN / SÍNTOMAS*\n`;
             texto += `- Síntomas: ${getVal('sintomas')}\n`;
 
             const uriEncoded = encodeURIComponent(texto);
