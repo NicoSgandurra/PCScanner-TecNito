@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TecNito PcScanner</title>
+    <style>
+        /* === VARIABLES DE TEMA === */
+        :root {
+            /* Cute Pastel (Light Mode) */
+            --bg-color: #FFF0F5;
+            --container-bg: #FFFFFF;
+            --text-main: #5a3e5d;
+            --text-muted: #8B5F65;
+            --accent: #FF69B4;
+            --accent-hover: #FF1493;
+            --border-color: #FFB6C1;
+            --input-bg: #FFF0F5;
+            --radius: 2rem;
+            --shadow: 0 10px 25px rgba(255, 182, 193, 0.4);
+            --header-font: 'Nunito', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        [data-theme="dark"] {
+            /* Vercel Style (Dark Mode) */
+            --bg-color: #000000;
+            --container-bg: #111111;
+            --text-main: #EDEDED;
+            --text-muted: #888888;
+            --accent: #FFFFFF;
+            --accent-hover: #CCCCCC;
+            --border-color: #333333;
+            --input-bg: #000000;
+            --radius: 8px;
+            --shadow: 0 0 0 1px #333, 0 4px 12px rgba(0, 0, 0, 0.5);
+            --header-font: 'Inter', system-ui, sans-serif;
+        }
+
+        /* === ESTILOS GLOBALES === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--header-font);
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s, border-radius 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            width: 100%;
+            max-width: 800px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-download {
+            background: var(--accent);
+            color: var(--container-bg);
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+
+        .btn-download:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        h1 {
+            color: var(--accent);
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            font-weight: bold;
+        }
+
+        .section-title {
+            margin: 1.5rem 0 1rem;
+            color: var(--text-main);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        input,
+        textarea {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.8rem 1rem;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            outline: none;
+            width: 100%;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(255, 105, 180, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 1rem;
+            width: 100%;
+            border-radius: var(--radius);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #128C7E;
+            transform: translateY(-2px);
+        }
+
+        /* Alerta Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: var(--container-bg);
+            padding: 2rem;
+            border-radius: var(--radius);
+            text-align: center;
+            max-width: 400px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content h3 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .modal-content p {
+            margin-bottom: 1.5rem;
+            color: var(--text-muted);
+        }
+
+        .modal-btn {
+            background: var(--accent);
+            color: var(--container-bg);
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .cpuz-link {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-decoration: none;
+            margin-top: 0.2rem;
+            display: inline-block;
+        }
+    </style>
+    <!-- Fuentes para que se vea elegante -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Nunito:wght@400;600;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Modal de Alerta -->
+    <div class="modal-overlay" id="alertModal">
+        <div class="modal-content">
+            <h3>⚠️ Ejecución Web Detectada</h3>
+            <p>No se han detectado datos profundos del script. Hemos extraído la información básica que permite tu
+                navegador, pero te recomendamos usar el ejecutable `.bat` de TecNito para un escaneo completo.</p>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 1rem;">
+                <button class="modal-btn" style="background: var(--border-color); color: var(--text-main);"
+                    onclick="closeModal()">Continuar sin script</button>
+                <a href="TecNito%20Datos.bat" download="TecNito Datos.bat" class="modal-btn"
+                    style="text-decoration: none;">📥 Descargar .bat</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🛠️ TecNito Scanner</h1>
+            <div class="header-actions">
+                <a href="TecNito%20Datos.bat" download="TecNito Datos.bat" class="btn-download">📥 Descargar Script</a>
+                <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌓 Cambiar Estilo</button>
+            </div>
+        </header>
+
+        <form id="pcForm">
+            <!-- SISTEMA -->
+            <h2 class="section-title">💻 Sistema y Equipo</h2>
+            <div class="grid">
+                <div class="input-group">
+                    <label>Sistema Operativo</label>
+                    <input type="text" id="os_name" placeholder="Ej: Windows 10 Pro">
+                </div>
+                <div class="input-group">
+                    <label>Arquitectura</label>
+                    <input type="text" id="os_arch" placeholder="Ej: 64-bit">
+                </div>
+                <div class="input-group">
+                    <label>Estado Batería</label>
+                    <input type="text" id="battery" placeholder="Ej: Presente (100%)">
+                </div>
+                <div class="input-group">
+                    <label>Marca Equipo / Notebook</label>
+                    <input type="text" id="nb_brand" placeholder="Ej: Dell / Asustek">
+                </div>
+                <div class="input-group">
+                    <label>Modelo Equipo</label>
+                    <input type="text" id="nb_model" placeholder="Ej: Inspiron 15">
+                </div>
+            </div>
+
+            <!-- PROCESADOR -->
+            <h2 class="section-title">🧠 Procesador</h2>
+            <div class="grid">
+                <div class="input-group">
+                    <label>Nombre del CPU</label>
+                    <input type="text" id="cpu_name" placeholder="Ej: Intel Core i5-10400F">
+                    <a href="https://www.cpubenchmark.net/" target="_blank" class="cpuz-link">Verificar Benchmarks</a>
+                </div>
+                <div class="input-group">
+                    <label>Núcleos Físicos</label>
+                    <input type="text" id="cpu_cores" placeholder="Ej: 6">
+                </div>
+                <div class="input-group">
+                    <label>Hilos Lógicos</label>
+                    <input type="text" id="cpu_threads" placeholder="Ej: 12">
+                </div>
+            </div>
+
+            <!-- PLACA BASE -->
+            <h2 class="section-title">🖨️ Placa Base</h2>
+            <div class="grid">
+                <div class="input-group">
+                    <label>Fabricante</label>
+                    <input type="text" id="mb_brand" placeholder="Ej: Gigabyte">
+                </div>
+                <div class="input-group">
+                    <label>Modelo</label>
+                    <input type="text" id="mb_model" placeholder="Ej: B450M DS3H">
+                </div>
+                <div class="input-group">
+                    <label>Versión BIOS</label>
+                    <input type="text" id="mb_bios" placeholder="Ej: F60">
+                </div>
+                <div class="input-group">
+                    <label>Número de Serie</label>
+                    <input type="text" id="mb_sn" placeholder="Ej: SN123456789">
+                </div>
+            </div>
+
+            <!-- RAM -->
+            <h2 class="section-title">⚡ Memoria RAM</h2>
+            <div class="grid">
+                <div class="input-group">
+                    <label>Capacidad Total</label>
+                    <input type="text" id="ram_total" placeholder="Ej: 16 GB">
+                </div>
+                <div class="input-group">
+                    <label>Desglose por Módulos</label>
+                    <input type="text" id="ram_desc" placeholder="Ej: 8GB 2666MHz + 8GB 2666MHz">
+                </div>
+                <div class="input-group">
+                    <label>Disponibilidad Slots</label>
+                    <input type="text" id="ram_slots" placeholder="Ej: 1 slot(s) libre(s)">
+                </div>
+            </div>
+
+            <!-- ALMACENAMIENTO & GPU -->
+            <h2 class="section-title">💾 Almacenamiento & Gráficos</h2>
+            <div class="grid">
+                <div class="input-group" style="grid-column: 1 / -1;">
+                    <label>Discos (Modelo, Tamaño, Interfaz)</label>
+                    <input type="text" id="storage" placeholder="Ej: Kingston (480GB, SSD SATA) | WDC (1000GB, HDD)">
+                </div>
+                <div class="input-group" style="grid-column: 1 / -1;">
+                    <label>Modelo GPU y VRAM</label>
+                    <input type="text" id="gpu_model" placeholder="Ej: NVIDIA GeForce GTX 1660 Ti (6 GB VRAM)">
+                </div>
+                <div class="input-group">
+                    <label>Temperatura GPU</label>
+                    <input type="text" id="gpu_temp" placeholder="Registrar manualmente si es posible">
+                </div>
+            </div>
+
+            <!-- EVALUACIÓN DEL TÉCNICO -->
+            <h2 class="section-title">📝 Evaluación TecNito</h2>
+            <div class="input-group" style="margin-bottom: 1rem;">
+                <label>Síntomas Reportados por el Cliente</label>
+                <textarea id="sintomas"
+                    placeholder="Ej: La PC calienta mucho al jugar, se apaga a los 30 minutos..."></textarea>
+            </div>
+
+            <button type="button" class="btn-whatsapp" onclick="sendWhatsApp()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                    </path>
+                </svg>
+                Enviar Reporte por WhatsApp
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // === GESTIÓN DE TEMAS ===
+        const htmlEl = document.documentElement;
+
+        // Cargar tema guardado
+        const savedTheme = localStorage.getItem('tecnito_theme') || 'light';
+        htmlEl.setAttribute('data-theme', savedTheme);
+
+        function toggleTheme() {
+            const currentTheme = htmlEl.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            htmlEl.setAttribute('data-theme', newTheme);
+            localStorage.setItem('tecnito_theme', newTheme);
+        }
+
+        // === AUTOCOMPLETADO Y DETECCIÓN DUAL ===
+        const urlParams = new URLSearchParams(window.location.search);
+
+        function populateBasicBrowserData() {
+            // Detección si no se usa el script
+            document.getElementById('os_name').value = navigator.userAgent;
+            document.getElementById('cpu_cores').value = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} (Hilos lógicos detectados)` : 'Desconocido';
+            document.getElementById('ram_total').value = navigator.deviceMemory ? `~${navigator.deviceMemory} GB detectados por nav.` : 'Desconocido';
+        }
+
+        function closeModal() {
+            document.getElementById('alertModal').classList.remove('active');
+        }
+
+        if (urlParams.get('script') === '1') {
+            // Mapeo iterativo de datos en URL al formulario
+            const ids = [
+                'os_name', 'os_arch', 'battery', 'nb_brand', 'nb_model',
+                'cpu_name', 'cpu_cores', 'cpu_threads',
+                'mb_brand', 'mb_model', 'mb_bios', 'mb_sn',
+                'ram_total', 'ram_desc', 'ram_slots',
+                'storage', 'gpu_model', 'gpu_temp'
+            ];
+
+            ids.forEach(id => {
+                const param = urlParams.get(id);
+                if (param && document.getElementById(id)) {
+                    document.getElementById(id).value = param;
+                }
+            });
+        } else {
+            // Muestra modal y detecta lo básico
+            setTimeout(() => {
+                document.getElementById('alertModal').classList.add('active');
+            }, 500);
+            populateBasicBrowserData();
+        }
+
+        // === ENVIAR A WHATSAPP ===
+        function sendWhatsApp() {
+            const numWhatsApp = "+5492604617198";
+
+            // Recolectar datos
+            const getVal = (id) => document.getElementById(id).value || 'N/D';
+
+            let texto = `*Hola! TecNito, estos son los datos de mi ordenador y a continuación los datos:*\n\n`;
+
+            texto += `💻 *SISTEMA Y EQUIPO*\n`;
+            texto += `- Equipo: ${getVal('nb_brand')} ${getVal('nb_model')}\n`;
+            texto += `- SO: ${getVal('os_name')} (${getVal('os_arch')})\n`;
+            texto += `- Batería: ${getVal('battery')}\n\n`;
+
+            texto += `🧠 *PROCESADOR*\n`;
+            texto += `- CPU: ${getVal('cpu_name')}\n`;
+            texto += `- Núcleos/Hilos: ${getVal('cpu_cores')}C / ${getVal('cpu_threads')}T\n\n`;
+
+            texto += `⚡ *MEMORIA RAM*\n`;
+            texto += `- Total: ${getVal('ram_total')}\n`;
+            texto += `- Detalle: ${getVal('ram_desc')}\n`;
+            texto += `- Slots: ${getVal('ram_slots')}\n\n`;
+
+            texto += `💾 *ALMACENAMIENTO*\n`;
+            texto += `- Discos: ${getVal('storage')}\n\n`;
+
+            texto += `🎮 *GRÁFICOS*\n`;
+            texto += `- GPU: ${getVal('gpu_model')}\n`;
+            texto += `- Temp GPU: ${getVal('gpu_temp')}\n\n`;
+
+            texto += `🖨️ *PLACA BASE*\n`;
+            texto += `- Modelo: ${getVal('mb_brand')} ${getVal('mb_model')} (BIOS: ${getVal('mb_bios')})\n`;
+            texto += `- S/N: ${getVal('mb_sn')}\n\n`;
+
+            texto += `🛠️ *EVALUACIÓN / SÍNTOMAS*\n`;
+            texto += `- Síntomas: ${getVal('sintomas')}\n`;
+
+            const uriEncoded = encodeURIComponent(texto);
+            const wsUrl = `https://wa.me/${numWhatsApp}?text=${uriEncoded}`;
+
+            window.open(wsUrl, '_blank');
+        }
+    </script>
+</body>
+
+</html>
