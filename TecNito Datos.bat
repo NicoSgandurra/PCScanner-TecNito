@@ -1,18 +1,26 @@
 <# : Script Híbrido BAT/PowerShell para TecNito
 @echo off
+:: =======================================================
+:: 1. AUTO-SOLICITAR PRIVILEGIOS DE ADMINISTRADOR
+:: =======================================================
+net session >nul 2>&1
+if %errorLevel% neq 0 (
+    echo Solicitando privilegios de Administrador para lectura de sensores...
+    powershell -Command "Start-Process '%~f0' -Verb RunAs"
+    exit /b
+)
+
 title TecNito PcScanner - Analizando Hardware...
 color 0B
 echo =======================================================
 echo         TecNito PcScanner - Extrayendo Datos...
 echo =======================================================
 echo.
-echo TIP: Si ejecutas este archivo como Administrador,
-echo la lectura de temperaturas sera mucho mas precisa.
-echo.
+echo Privilegios de administrador confirmados.
 echo Por favor espere, recopilando informacion profunda...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-Expression $([System.IO.File]::ReadAllText('%~f0'))"
 echo.
-echo Abriendo navegador...
+echo Abriendo navegador web...
 timeout /t 3 >nul
 exit /b
 #>
@@ -40,10 +48,35 @@ if ($battery) {
     $data["battery"] = "No detectada (PC de Escritorio)"
 }
 
-# 2. Computadora (Notebook/Desktop)
+# 2. Computadora (Marca y Modelo Limpios)
 $cs = Get-CimInstance Win32_ComputerSystem
-$data["nb_brand"] = $cs.Manufacturer
-$data["nb_model"] = $cs.Model
+$csp = Get-CimInstance Win32_ComputerSystemProduct
+
+$brand = $cs.Manufacturer
+# Limpieza de nombres de marca comunes
+if ($brand -match "LENOVO") { $brand = "Lenovo" }
+elseif ($brand -match "ASUSTeK") { $brand = "Asus" }
+elseif ($brand -match "Micro-Star") { $brand = "MSI" }
+elseif ($brand -match "Gigabyte") { $brand = "Gigabyte" }
+elseif ($brand -match "Hewlett-Packard" -or $brand -match "HP") { $brand = "HP" }
+elseif ($brand -match "System manufacturer" -or $brand -match "O.E.M.") { $brand = "Genérica / Armada" }
+else { 
+    # Convertir a Title Case si no coincide con los anteriores
+    $brand = (Get-Culture).TextInfo.ToTitleCase($brand.ToLower()) 
+}
+
+$model = $csp.Version
+# Si la versión es muy genérica, usamos el nombre de producto
+if ([string]::IsNullOrWhiteSpace($model) -or $model -match "System Version" -or $model -match "Default string" -or $model -match "O.E.M.") { 
+    $model = $csp.Name 
+}
+# Limpieza de nombres genéricos para desktops
+if ($model -match "System Product Name" -or $model -match "O.E.M.") { 
+    $model = "PC de Escritorio (Custom)" 
+}
+
+$data["nb_brand"] = $brand
+$data["nb_model"] = $model
 
 # 3. Procesador
 $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
@@ -100,7 +133,7 @@ if ($diskList.Count -eq 0) {
 }
 $data["storage"] = $diskList -join " | "
 
-# 6.5 Particiones y Llenado (NUEVO)
+# 6.5 Particiones y Llenado
 $partitions = Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3"
 $partList = @()
 foreach ($part in $partitions) {
@@ -110,7 +143,6 @@ foreach ($part in $partitions) {
         $usedGB = $sizeGB - $freeGB
         $pctUsed = [math]::Round(($usedGB / $sizeGB) * 100, 0)
         
-        # Alerta visual rapida para el tecnico si tiene menos de 10% libre
         $alerta = ""
         if ($pctUsed -gt 90) { $alerta = " ⚠️ CRITICO" }
         
@@ -128,8 +160,8 @@ foreach ($gpu in $gpus) {
 }
 $data["gpu_model"] = $gpuList -join " | "
 
-# 8. Temperaturas WMI y NVIDIA (NUEVO)
-$cpuTempStr = "N/D (Intenta ejecutar como Admin)"
+# 8. Temperaturas WMI y NVIDIA
+$cpuTempStr = "N/D"
 $gpuTempStr = "N/D"
 
 # A) Intentar leer temperatura de GPU si es NVIDIA
@@ -140,16 +172,14 @@ try {
     }
 } catch {}
 
-# B) Intentar leer ACPI Thermal Zones (Generalmente sirve para CPU/Motherboard)
+# B) Intentar leer ACPI Thermal Zones
 try {
     $thermals = Get-CimInstance -Namespace "root\wmi" -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction SilentlyContinue
     if ($thermals) {
         $validTemps = @()
         foreach ($t in $thermals) {
-            # WMI devuelve la temperatura en decimas de grados Kelvin. Validamos que no sean valores residuales.
             if ($t.CurrentTemperature -gt 2000 -and $t.CurrentTemperature -lt 4000) {
                 $celsius = [math]::Round(($t.CurrentTemperature / 10) - 273.15, 1)
-                # Filtramos lecturas falsas comunes (como las clavadas en 0, 27.8 o 100 constantes)
                 if ($celsius -gt 10 -and $celsius -lt 110) {
                     $validTemps += "$celsius °C"
                 }
@@ -160,6 +190,8 @@ try {
         } else {
             $cpuTempStr = "Sensor bloqueado por BIOS"
         }
+    } else {
+        $cpuTempStr = "Sensor no expuesto a WMI"
     }
 } catch {}
 
